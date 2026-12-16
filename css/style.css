@@ -1,0 +1,1535 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+@font-face {
+    font-family: "Inter";
+    src: url("../assets/Fonts/inter-variable.woff2") format("woff2");
+    font-weight: 100 900;
+    font-display: swap;
+}
+
+/* The layout was designed 1440 pixels wide. One --u is one of those pixels, scaled to the window. */
+:root {
+    --u: calc(100vw / 1440);
+}
+
+/* The page scrolls as always, but the scrollbar is not shown. */
+html {
+    scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+    display: none; /* Older versions of Safari. */
+}
+
+body {
+    background: #fff;
+    color: #000;
+    overflow-x: clip;
+    user-select: none; /* Nothing can be marked, except for the texts at the beginning (.statement p) and the sources. */
+    -webkit-user-select: none;
+}
+
+/* Title slides: one window tall; page.js squashes the artwork into the visible part. */
+.slide {
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+}
+
+.slide h1,
+.slide h2 {
+    height: 100%;
+}
+
+.slide-art {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform-origin: 50% 0;
+    will-change: transform;
+}
+
+/* Stretched titles end 2.5 pixels of the design from the top and bottom of the slide and 5 pixels from its sides.
+   The space above and below is built into their drawings, the space at the sides comes from here. Their round
+   letters (O, S, C, ...) are squashed to the height of the straight ones. */
+img.slide-art {
+    box-sizing: border-box;
+    padding: 0 calc(5 * var(--u));
+}
+
+/* The line through "of". Its position is measured in tools-of-tools.svg, which is 1440 wide:
+   the two letters run from 615 to 828, and the line reaches a little further on both sides. */
+.slide {
+    position: relative;
+    isolation: isolate; /* The line only blends with its own slide. */
+}
+
+.strike {
+    position: absolute;
+    top: 0;
+    left: calc(592 / 1440 * 100%);
+    width: calc(258 / 1440 * 100%);
+    height: 10vh;
+    background: #fff;
+    mix-blend-mode: difference; /* White on the black letters, black on the white page. */
+    transform-origin: 0 0;
+    pointer-events: none;
+}
+
+.slide-blue {
+    background: #0000ff;
+}
+
+.slide-red {
+    background: #ff0000;
+}
+
+.slide-green {
+    background: #00ff01; /* The same as the background of the Slanted cover, so its edges are invisible. */
+}
+
+
+/* Two shapes on the left choose what fills the rest of the slide. All numbers are places in the 1440 x 1024 design. */
+.shapes .slide-art {
+    position: relative;
+}
+
+/* --w and --h are the size of a shape in the design; page.js measures in them, too. */
+.shape {
+    position: absolute;
+    left: calc(160 / 1440 * 100%);
+    width: calc(var(--w) / 1440 * 100%);
+    aspect-ratio: var(--w) / var(--h);
+    transform: translate(-50%, -50%);
+    cursor: pointer;
+    touch-action: none;
+}
+
+.shape.selected {
+    cursor: grab;
+}
+
+.shape.grabbed {
+    cursor: grabbing;
+}
+
+/* The frame is only for the Tab key: a shape that was clicked has the class "clicked" until it loses the focus. */
+.shape:focus-visible:not(.clicked) {
+    outline: 4px solid #0000ff;
+}
+
+.shape.clicked {
+    outline: none;
+}
+
+#diamond {
+    --w: 264.458;
+    --h: 264.458;
+    top: calc(50% - 171.77 * var(--u));
+    container-type: size; /* 100cqw is its width. */
+}
+
+#triangle {
+    --w: 264.138;
+    --h: 228.75;
+    top: calc(50% + 114.375 * var(--u));
+}
+
+.shape img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+/* The shape that can be dragged. page.js sets --x and --y, its distance from the middle. It is only there while
+   the shape around it is selected. */
+.shape .inner-shape {
+    position: absolute;
+    top: calc(50% + var(--y, 0) / var(--h) * 100%);
+    left: calc(50% + var(--x, 0) / var(--w) * 100%);
+    transform: translate(-50%, -50%) rotate(var(--turn, 0deg)) scale(0);
+    transition: transform 0.2s;
+}
+
+.shape.selected .inner-shape {
+    transform: translate(-50%, -50%) rotate(var(--turn, 0deg));
+}
+
+/* Both squares of the diamond stand on their corners. */
+#diamond::before {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    box-sizing: border-box; /* "*" above does not include ::before. */
+    width: calc(187 / var(--w) * 100%);
+    height: calc(187 / var(--h) * 100%);
+    border: calc(7 / var(--w) * 100cqw) solid #000;
+    transform: translate(-50%, -50%) rotate(45deg);
+}
+
+#diamond .inner-shape {
+    --turn: 45deg;
+    width: calc(20.889 / var(--w) * 100%);
+    height: calc(20.889 / var(--h) * 100%);
+    background: #000;
+}
+
+/* 1.75 times its size in the design, so that it looks as big as the square in the diamond. */
+#triangle .inner-shape {
+    width: calc(31.66 / var(--w) * 100%);
+    height: calc(27.42 / var(--h) * 100%);
+}
+
+.panels {
+    --s: var(--u); /* For the sliders below the globe, see .box-slider. They are lower than the others. */
+    --slider-height: 40;
+    --square: 16;
+    position: absolute;
+    top: 0;
+    left: calc(309 / 1440 * 100%);
+    width: calc(1126 / 1440 * 100%); /* Up to 5 pixels from the right edge, like the stretched titles. */
+    height: 100%;
+}
+
+/* They all lie in the same place; page.js squashes them into their share of the height. */
+.panel {
+    position: absolute;
+    inset: 0;
+    background: #00ff01; /* The accent needs it to blend with. */
+    transform-origin: 50% 0;
+}
+
+.panel:not(:first-child) {
+    display: none;
+}
+
+.panel img {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* Links to the sources: the title or picture itself is the link, it looks the same as before. */
+.slide-link {
+    display: block;
+    height: 100%;
+    color: inherit;
+    text-decoration: none;
+    -webkit-user-drag: none; /* Dragging over it stays a pointer movement, as before. */
+}
+
+/* The line under the long quote is only as large as its words. */
+.quote-source .slide-link {
+    display: inline;
+}
+
+/* The cover keeps its shape. */
+.panel .cover {
+    object-fit: contain;
+}
+
+/* The gallery while it is visiting. */
+#gallery-visit {
+    position: absolute;
+    top: 0;
+    left: calc(166 / 1131 * 100%);
+    width: calc(800 / 1131 * 100%);
+    height: calc(100% - (var(--slider-height) + 13) * var(--s)); /* Down to the sliders, so the globe is in the middle of the space above them. */
+}
+
+#gallery-visit canvas {
+    touch-action: pan-y !important; /* Like in the tools. */
+}
+
+/* Its sliders below. */
+.visit-controls {
+    position: absolute;
+    bottom: calc(13 * var(--s));
+    left: calc(60 / 1131 * 100%);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: calc(14 * var(--s));
+    width: calc(1048 / 1131 * 100%);
+}
+
+.visit-controls span {
+    display: none; /* The names only appear when the mouse rests on a slider. */
+}
+
+/* The accent of the é lies on top of the letters: black on green, green on black. */
+.panel .accent {
+    position: absolute;
+    top: calc(2.468 / 1024 * 100%);
+    right: calc(4.81 / 1131 * 100%);
+    width: calc(34.192 / 1131 * 100%);
+    height: calc(226.389 / 1024 * 100%);
+    mix-blend-mode: difference;
+}
+
+/* The dots of the ö lie on top of the O in the same way. */
+.panel .dots {
+    position: absolute;
+    top: calc(2.5 / 1024 * 100%);
+    right: calc(243.47 / 1131 * 100%);
+    width: calc(64.535 / 1131 * 100%);
+    height: calc(154.005 / 1024 * 100%);
+    mix-blend-mode: difference;
+}
+
+/* Upright windows: the shapes are above, next to each other. */
+@media (orientation: portrait) {
+    #diamond,
+    #triangle {
+        top: 12%;
+        width: auto;
+        height: calc(18% * var(--h) / 264.458);
+    }
+
+    #diamond {
+        left: 27%;
+    }
+
+    #triangle {
+        left: 73%;
+    }
+
+    .panels {
+        --s: calc(2.2 * var(--u));
+        top: 24%;
+        left: calc(5 * var(--u));
+        width: calc(100% - 10 * var(--u));
+        height: 76%;
+    }
+
+    #gallery-visit {
+        left: 0;
+        width: 100%;
+    }
+
+    .visit-controls {
+        left: 4%;
+        width: 92%;
+    }
+}
+
+/* A long quote in several texts next to each other. They move through a window between the quotation marks, with
+   the slider below or with a swipe. page.js sets --size, the font size at which all of them fit, and --marks, which
+   goes from 1 to 0 when the source comes: the quotation marks disappear. */
+.long-quote {
+    --k: min(100vw / 1440, 100vh / 1024); /* Like in the definition of a tool. */
+    background: #fff;
+    cursor: grab;
+    touch-action: pan-y; /* Up and down still scrolls the page. */
+}
+
+.long-quote.is-swiping,
+.long-quote.is-swiping input {
+    cursor: grabbing;
+}
+
+.long-quote .slide-art {
+    position: relative;
+}
+
+.quote-window {
+    position: absolute;
+    top: 0;
+    left: calc(220 / 1440 * 100%);
+    width: calc(1000 / 1440 * 100%);
+    height: 100%;
+    overflow: hidden;
+}
+
+.quote-strip {
+    display: flex;
+    gap: calc(327 / 1440 * 100vw); /* The next text is completely out of the window. */
+    align-items: center;
+    width: calc(945 / 1440 * 100vw);
+    height: 100%;
+    margin-left: calc(27 / 1440 * 100vw);
+    font: 700 var(--size, calc(46.86 * var(--k))) / 1.21 "Inter", sans-serif;
+    letter-spacing: -0.023em;
+    text-transform: uppercase;
+}
+
+.quote-strip p {
+    flex: none;
+    width: 100%;
+}
+
+/* The important words. The box is a bit wider than the words, without moving the text around it. */
+.quote-strip mark {
+    margin: 0 -0.08em;
+    padding: 0.03em 0.08em; /* The height closes the fine gaps between the lines. */
+    background: #000;
+    color: #fff;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+/* A word with a hyphen that stays in one line. */
+.quote-strip .unbroken {
+    white-space: nowrap;
+}
+
+/* Where the quote is from, in one line. */
+.quote-strip .quote-source {
+    font-size: min(1.9525em, calc(75 / 1440 * 100vw));
+    letter-spacing: -0.023em;
+    text-align: center;
+    font-feature-settings: "case"; /* Puts the dash at the middle of the capital letters. */
+    white-space: nowrap;
+}
+
+.quote-mark {
+    position: absolute;
+    top: 50%;
+    left: calc(114.16 / 1440 * 100%);
+    width: calc(122.449 * var(--k));
+    opacity: var(--marks, 1);
+    transform: translate(-50%, -50%);
+    pointer-events: none; /* They cannot be dragged as an image. */
+}
+
+.quote-window + .quote-mark {
+    left: calc(1324.84 / 1440 * 100%);
+}
+
+.quote-slider {
+    position: absolute;
+    bottom: calc(36 / 1024 * 100%);
+    left: calc(124 / 1440 * 100%);
+    width: calc(1192 / 1440 * 100%);
+    height: calc(50 * var(--k));
+}
+
+/* The line. */
+.quote-slider::before {
+    content: "";
+    position: absolute;
+    top: calc(18 / 50 * 100%);
+    width: 100%;
+    height: calc(14 / 50 * 100%);
+    background: #000;
+}
+
+.quote-slider input {
+    appearance: none;
+    -webkit-appearance: none;
+    position: absolute;
+    left: calc(23 / 1192 * 100%);
+    width: calc(1146 / 1192 * 100%);
+    height: 100%;
+    background: none;
+    cursor: pointer;
+    touch-action: pan-y;
+}
+
+.quote-slider input:focus-visible {
+    outline: 4px solid #0000ff;
+}
+
+/* Browsers ignore a rule with a part they do not know, so each one needs its own. */
+.quote-slider input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: calc(19 * var(--k));
+    height: calc(50 * var(--k));
+    background: #000;
+    cursor: grab;
+}
+
+.quote-slider input::-moz-range-thumb {
+    width: calc(19 * var(--k));
+    height: calc(50 * var(--k));
+    border: 0;
+    border-radius: 0;
+    background: #000;
+    cursor: grab;
+}
+
+.quote-slider input:active,
+.quote-slider input:active::-webkit-slider-thumb {
+    cursor: grabbing;
+}
+
+/* Upright windows: the quotation marks are above and below, so the texts have the full width. */
+@media (orientation: portrait) {
+    .long-quote {
+        --k: min(100vw / 800, 100vh / 1500);
+    }
+
+    .quote-window {
+        left: 0;
+        width: 100%;
+    }
+
+    .quote-strip {
+        gap: 10vw;
+        width: 90vw;
+        margin-left: 5vw;
+    }
+
+    .quote-strip .quote-source {
+        font-size: min(1.9525em, 7.1vw);
+    }
+
+    .quote-mark {
+        top: 9%;
+        left: 5%;
+        transform: none;
+    }
+
+    .quote-window + .quote-mark {
+        top: auto;
+        right: 5%;
+        bottom: 13%;
+        left: auto;
+    }
+
+    .quote-slider {
+        left: 5%;
+        width: 90%;
+    }
+}
+
+/* The principles of permacomputing, one below the other. page.js sets their heights when the pointer is there. */
+.principles .slide-art {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.principles li {
+    flex: var(--lines, 1) 0 0;
+    min-height: 0;
+    overflow: hidden;
+    padding: 0 calc(5 * var(--u)); /* Like the stretched titles, see img.slide-art. */
+    background: #fff;
+}
+
+.principles .inverted {
+    filter: invert(1); /* White letters on black. */
+}
+
+.principles img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none; /* They cannot be dragged as an image. */
+}
+
+/* Quotes on red. Until constraints.js has placed every word, they are set like this in the design. */
+.flow {
+    position: absolute;
+    top: calc(50 * var(--u));
+    left: calc(90 * var(--u));
+    width: calc(1260 * var(--u));
+    color: #fff;
+    font: 700 calc(63.54 * var(--u)) / 1.21 "Inter", sans-serif;
+    letter-spacing: -0.023em;
+    text-transform: uppercase;
+    text-wrap: pretty;
+}
+
+.constraints .flow {
+    font-size: calc(49.54 * var(--u));
+}
+
+.flow mark {
+    background: none;
+    color: inherit;
+}
+
+.flow.flowing {
+    top: 0;
+    left: 0;
+    width: 100%;
+    font-size: 100px; /* Only the starting size, the words get scaled from here. */
+    line-height: 1;
+}
+
+.flowing span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    white-space: pre;
+    transform-origin: 0 0;
+}
+
+/* Limitations: the words that belong to a wall have its color while the walls can be seen. */
+.flowing .limit {
+    cursor: pointer;
+    transition: color 0.15s;
+}
+
+.flowing .limit.marked {
+    color: #000;
+}
+
+.flowing .limit:focus-visible {
+    outline: 0.06em solid #000;
+}
+
+.wall {
+    position: absolute;
+    background: #000;
+    color: #fff;
+    cursor: ew-resize;
+    touch-action: none;
+}
+
+.wall[data-side="left"] {
+    left: 0;
+}
+
+.wall[data-side="right"] {
+    right: 0;
+}
+
+.wall[data-side="top"] {
+    top: 0;
+    cursor: ns-resize;
+}
+
+.wall[data-side="bottom"] {
+    bottom: 0;
+    cursor: ns-resize;
+}
+
+/* A thin wall can also be grabbed next to it. */
+.wall::before {
+    content: "";
+    position: absolute;
+    inset: -20px;
+}
+
+.wall span {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font: 700 100px/1 "Inter", sans-serif; /* Only the starting size, see .typed. */
+    text-transform: uppercase;
+    white-space: pre;
+    transform-origin: 0 0;
+    pointer-events: none;
+}
+
+/* Constraints: the line through a word that gets struck out. */
+.constraints .slide-art {
+    position: relative;
+    touch-action: pan-y; /* Fingers strike sideways and scroll up and down. */
+}
+
+.constraints .flowing span::after {
+    content: "";
+    position: absolute;
+    top: 0.45em;
+    left: -0.06em;
+    right: -0.04em;
+    height: 0.12em;
+    background: #000;
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+}
+
+.constraints .flowing .struck::after {
+    transform: none;
+    transition: transform 0.15s;
+}
+
+/* "WHY?" with the points of its outlines. They show while the mouse is on the slide, or always without a mouse. */
+.glyphs svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+/* The boxes and their corners are drawn in cyan and blended with exclusion: cyan turns red into white and white
+   into red. Black leaves the slide as it is, so it is used for the inside of the hollow corner. */
+.glyphs .slide-art {
+    background: #ff0000; /* The blending only sees what is inside .slide-art. */
+}
+
+.glyphs .marks {
+    mix-blend-mode: exclusion;
+}
+
+.glyphs .marks-boxes {
+    fill: none;
+    stroke: #00ffff;
+    stroke-width: 1.5;
+}
+
+.glyphs .marks-corners {
+    fill: #00ffff;
+}
+
+/* The corner below the pointer. */
+.glyphs .marks-near {
+    fill: #000;
+    stroke: #00ffff;
+    stroke-width: 3;
+}
+
+/* Typed titles look like the drawn ones: page.js stretches every line over the full width and all lines over the height. */
+.slide-black {
+    background: #000;
+    color: #fff;
+}
+
+.typed .slide-art {
+    position: relative;
+    padding: calc(2.5 * var(--u)) calc(5 * var(--u)); /* Like the drawn titles, see img.slide-art. */
+    font: 700 100px/1 "Inter", sans-serif; /* Only the starting size, the lines get scaled from here. */
+    text-transform: uppercase;
+}
+
+.title-line {
+    position: absolute;
+    top: 0;
+    left: 0;
+    white-space: pre;
+    transform-origin: 0 0;
+}
+
+/* A letter that is squashed on its own, see measureLetters() in page.js. */
+.title-letter {
+    position: absolute;
+    top: 0;
+}
+
+/* Quotes with a tool: the canvas fills the slide, a label says what to do. */
+.quote-tool canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    touch-action: pan-y !important; /* Fingers can still scroll the page; p5 would block that on every canvas. */
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.quote-tool p {
+    position: absolute;
+    right: calc(14 * var(--u));
+    bottom: calc(17 * var(--u));
+    max-width: 62%;
+    padding: 4px 12px;
+    border: 1px solid #000;
+    border-radius: 999px;
+    background: #fff;
+    color: #000;
+    font: 700 15px/1.2 "Inter", sans-serif;
+    pointer-events: none;
+}
+
+/* What was clicked in the magnifier or on the globe (Lightbox in page.js). */
+.lightbox {
+    inset: 0;
+    width: fit-content;
+    height: fit-content;
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    outline: 2px solid #00ff01;
+    overflow: visible;
+    cursor: zoom-out;
+    transform-origin: 0 0;
+}
+
+.lightbox::backdrop {
+    background: rgb(0 0 0 / 0.8);
+    cursor: zoom-out;
+}
+
+.lightbox canvas {
+    display: block;
+}
+
+/* A tool from the globe: its picture, and the link stretched below it by fitTitle in page.js.
+   The same green line runs around both and between them. */
+.lightbox:has(.lightbox-tool) {
+    outline: 0;
+}
+
+.lightbox-tool {
+    border: var(--frame) solid #00ff01;
+    box-sizing: content-box;
+    background: #000;
+}
+
+.lightbox-tool canvas {
+    border-bottom: var(--frame) solid #00ff01;
+    box-sizing: content-box;
+}
+
+.lightbox-tool a {
+    position: relative;
+    display: block;
+    padding: var(--space);
+    color: #00ff01;
+    font: 700 100px/1 "Inter", sans-serif; /* Only the starting size, see .typed. */
+    text-decoration: none;
+    text-transform: uppercase;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.lightbox-tool a:hover,
+.lightbox-tool a:focus-visible {
+    outline: 0;
+    color: #fff;
+}
+
+/* Colors: the buttons to choose from, with the eraser as the last one. */
+.quote-colors {
+    position: absolute;
+    left: calc(17 * var(--u));
+    bottom: calc(17 * var(--u));
+    display: flex;
+    gap: 10px;
+    padding: 8px;
+    border: 1px solid #000;
+    border-radius: 999px;
+    background: #fff;
+}
+
+.quote-colors button {
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid #000;
+    border-radius: 50%;
+    cursor: pointer;
+    transition: transform 0.15s;
+}
+
+.quote-colors button[aria-pressed="true"] {
+    transform: scale(0.82);
+    box-shadow: 0 0 0 4px #fff, 0 0 0 7px #000;
+}
+
+@media (max-width: 700px) {
+    .quote-colors {
+        bottom: 64px; /* Above the label. */
+    }
+}
+
+/* "TOOLS?" stays in the window while its section scrolls by; page.js sets the section's height, --open (0 = only
+   the letters, 1 = the definition is there) and --value (position of the slider).
+   The T is stretched with the window, the text is not: one --k is a pixel of the 1440 x 1024 design. */
+.tool-story {
+    --k: min(100vw / 1440, 100vh / 1024);
+    background: #0000ff;
+}
+
+.tool-story .slide {
+    position: sticky;
+    top: 0;
+}
+
+.slide-blue svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.definition {
+    position: absolute;
+    inset: 0 0 0 calc(236 / 1440 * 100%); /* Between the T (ends at 230) and the first O (starts at 242). */
+    background: #0000ff;
+    color: #fff;
+    font: 700 calc(48.72 * var(--k)) / 1.21 "Inter", sans-serif;
+    transform: translateX(calc(100% * (1 - var(--open, 0))));
+}
+
+.definition-layout {
+    position: absolute;
+    top: 50%;
+    right: 0;
+    left: 0; /* As wide as the window allows: the text and the box below end 100 pixels from its right edge. */
+    height: calc(1024 * var(--k));
+    transform: translateY(-50%);
+}
+
+.definition-text {
+    position: absolute;
+    top: calc(134 * var(--k));
+    right: 100px;
+    left: calc(43 * var(--k));
+    line-height: 1.4; /* Leaves space between the frames. */
+}
+
+/* A term and the full stop or comma after it stay on the same line. */
+.definition .keep {
+    white-space: nowrap;
+}
+
+/* Every term with an explanation has a frame. A click fills it: --mark goes from 0% to 100% of its length.
+   The first background colors the letters (blue where they are filled), the second one is the filling. */
+@property --mark {
+    syntax: "<percentage>";
+    inherits: false;
+    initial-value: 0%;
+}
+
+.definition mark {
+    --mark: 0%;
+    margin: 0 calc(-3 * var(--k));
+    padding: 0 calc(6 * var(--k));
+    background-color: transparent;
+    background-image:
+        linear-gradient(98deg, #0000ff var(--mark), #fff 0),
+        linear-gradient(98deg, #fff var(--mark), transparent 0);
+    -webkit-background-clip: text, border-box;
+    background-clip: text, border-box;
+    box-shadow: inset 0 0 0 max(1.5px, calc(2.5 * var(--k))) #fff;
+    display: inline-block; /* Keeps every term in one frame: it moves to the next line as a whole. */
+    max-width: 100%;
+    line-height: 1.21;
+    color: #fff;
+    -webkit-text-fill-color: transparent;
+    cursor: pointer;
+    outline: none;
+}
+
+.definition mark.opened {
+    --mark: 100%;
+    transition: --mark var(--time, 0.5s) cubic-bezier(0.3, 0.4, 0.4, 1); /* --time is set in page.js. */
+}
+
+/* Only for the keyboard. */
+.definition mark:focus-visible {
+    outline: calc(4 * var(--k)) solid #e50000;
+}
+
+/* A triangle that points at the explanation. Its tip grows out with the first term. */
+.definition-arrow {
+    position: absolute;
+    top: calc(622.5 * var(--k));
+    left: calc(32.5 * var(--k));
+    width: calc(49.5 * var(--k));
+    height: calc(109 * var(--k));
+    background: #fff;
+    clip-path: polygon(0 0, 0 50%, 0 100%);
+    transition: clip-path 0.2s;
+}
+
+.has-term .definition-arrow {
+    clip-path: polygon(0 0, 100% 50%, 0 100%);
+    transition: clip-path 0.2s cubic-bezier(0.2, 0.8, 0.3, 1) 0.08s;
+}
+
+/* The white box behind the explanations. It opens from the left with the first term. */
+.explanations {
+    position: absolute;
+    top: calc(616 * var(--k));
+    right: 100px;
+    left: calc(103 * var(--k));
+    display: grid;
+    align-items: center;
+    box-sizing: border-box;
+    min-height: calc(327 * var(--k)); /* It grows downwards for a quote with a long explanation. */
+    padding: calc(14 * var(--k)) calc(32 * var(--k)) calc(18 * var(--k)) calc(50 * var(--k));
+    background: #fff;
+    color: #0000ff;
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 0.2s;
+}
+
+.has-term .explanations {
+    clip-path: inset(0);
+    transition: clip-path 0.2s cubic-bezier(0.2, 0.8, 0.3, 1) 0.08s;
+}
+
+/* All explanations lie in the same place. The current one moves in from the right. */
+.explanations p {
+    grid-area: 1 / 1;
+    visibility: hidden;
+    opacity: 0;
+    transform: translateX(calc(60 * var(--k)));
+}
+
+/* The explanation in my own words, big, with a quote and who said it small below. */
+.explanations p {
+    font-size: 0.8em;
+}
+
+.explanation-quote,
+.explanation-source {
+    display: block;
+    font-size: 0.6em;
+}
+
+.explanation-quote {
+    margin-top: 1em;
+}
+
+/* A term without an explanation shows its quote big. */
+.explanation-quote:first-child {
+    margin-top: 0;
+    font-size: 1em;
+}
+
+.explanation-quote:first-child + .explanation-source {
+    margin-top: 0.4em;
+    font-size: 1em;
+}
+
+.explanations p.current {
+    visibility: visible;
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.1s 0.08s, transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1) 0.08s; /* Just after the marker. */
+}
+
+/* The stem of the T is the track. The handle is hidden in it until it grows out to both sides. */
+/* In the stem of the T. "TOOLS?" is drawn in an area from 29.22 to 1404.78 and from 20 to 996 (see index.html). */
+.tool-slider {
+    position: absolute;
+    top: calc((191.68 - 20) / 976 * 100%); /* From the crossbar of the T to its foot at 993.62. */
+    left: calc((63 - 29.22) / 1375.56 * 100%);
+    width: calc(152 / 1375.56 * 100%);
+    height: calc(801.94 / 976 * 100%);
+}
+
+.tool-handle {
+    position: absolute;
+    top: calc((40 + 655 * var(--value, 0)) / 784 * 100%);
+    left: 0;
+    width: 100%;
+    height: calc(49 / 784 * 100%);
+    background: #fff;
+    transform: scaleX(calc(0.35 + 0.65 * var(--open, 0)));
+    transition: top 0.5s cubic-bezier(0.3, 0, 0.1, 1);
+}
+
+.tool-handle::before {
+    content: "";
+    position: absolute;
+    top: calc(8 / 49 * 100%);
+    right: calc(8 / 152 * 100%);
+    bottom: calc(8 / 49 * 100%);
+    left: calc(8 / 152 * 100%);
+    background: #0000ff;
+    transform: scaleY(var(--open, 0));
+}
+
+/* Narrow windows: the same parts, with text that is larger than in the scaled design. */
+@media (orientation: portrait) {
+    .tool-story {
+        --k: min(100vw / 800, 100vh / 1500);
+    }
+
+    .definition-layout {
+        top: 0;
+        right: 0;
+        width: auto;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        gap: calc(40 * var(--k));
+        padding: 0 calc(24 * var(--k)) 0 calc(28 * var(--k));
+        transform: none;
+    }
+
+    .definition-text,
+    .definition-arrow,
+    .explanations {
+        position: static;
+        width: auto;
+    }
+
+    /* Here the explanation is below. */
+    .definition-arrow {
+        width: calc(109 * var(--k));
+        height: calc(49.5 * var(--k));
+        clip-path: polygon(0 0, 50% 0, 100% 0);
+    }
+
+    .has-term .definition-arrow {
+        clip-path: polygon(0 0, 50% 100%, 100% 0);
+    }
+
+    .explanations {
+        height: auto;
+        margin-top: calc(-18 * var(--k)); /* The triangle is as close to the box as in the wide layout. */
+        padding: calc(24 * var(--k)) calc(28 * var(--k));
+    }
+}
+
+/* Phones show both titles in one stacked slide (the <source> in index.html uses the same condition). */
+@media (orientation: portrait) and (max-width: 900px) {
+    .slide-desktop,
+    .strike {
+        display: none;
+    }
+}
+
+/* Texts between the title slides. --spacing, --weight and --slant are set by the headlines in page.js. */
+.texts {
+    padding: calc(500 * var(--u)) calc(69 * var(--u)) calc(534 * var(--u));
+    font-family: "Inter", sans-serif;
+    line-height: 0.8;
+    overflow-anchor: none; /* page.js keeps the text in place while its gaps close. */
+}
+
+.statement + .statement {
+    margin-top: calc(459 * var(--u));
+}
+
+.statement:last-child {
+    margin-top: calc(323 * var(--u));
+}
+
+.statement p {
+    font-size: calc(46 * var(--u));
+    font-weight: var(--weight, 700);
+    font-variation-settings: "slnt" var(--slant, 0);
+    letter-spacing: -0.023em;
+    line-height: 1.05; /* Open enough to read the longer texts comfortably. */
+    overflow-wrap: break-word;
+    user-select: text;
+    -webkit-user-select: text;
+}
+
+/* Marked text turns white in a blue box. The lines are so close together that the browser's own boxes
+   would cut off the letters of the line above, so page.js draws the boxes behind the whole text. */
+.statement p::selection,
+.statement p *::selection {
+    background: transparent;
+    color: #fff;
+}
+
+/* Marking something again takes the mark off. */
+.statement.is-erasing p::selection,
+.statement.is-erasing p *::selection {
+    color: #000;
+}
+
+/* Marked text keeps its color when the selection is gone. */
+::highlight(kept) {
+    color: #fff;
+}
+
+.statement {
+    position: relative;
+    isolation: isolate; /* Keeps the boxes behind the text but in front of the page. */
+}
+
+.marks {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+    pointer-events: none;
+}
+
+.marks i {
+    position: absolute;
+    background: #0000ff; /* Like the handles of the headlines. */
+}
+
+/* The spaces between words. page.js gives a random share of them a --strength above 0. */
+.statement .gap {
+    word-spacing: calc(var(--spacing, 0em) * var(--strength, 0));
+}
+
+/* The heading keeps its size while the letters inside are pulled out of shape.
+   --drop is how far the lower edge was pulled down; the text below moves along. */
+.headline {
+    position: relative;
+    margin-bottom: calc(50 * var(--u) + var(--drop, 0em));
+    font-size: calc(110 * var(--u));
+    font-weight: 700;
+    letter-spacing: -0.023em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.headline span {
+    display: block;
+    width: max-content;
+    transform-origin: 0 100%;
+    cursor: grab;
+    touch-action: none;
+}
+
+.headline.grabbed span {
+    cursor: grabbing;
+}
+
+/* Selection box like in a design program: light gray dashed lines with a square handle on each corner. */
+.headline {
+    --selection: #0000ff; /* The corner handles. */
+    --selection-line: #c4c4c4; /* The dashed lines between them. */
+    --handle: clamp(8px, calc(12 * var(--u)), 16px);
+}
+
+.selection-outline {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 1px;
+    overflow: visible;
+    pointer-events: none;
+}
+
+.selection-outline polygon {
+    fill: none;
+    stroke: var(--selection-line);
+    stroke-width: 1.5px;
+    stroke-dasharray: 6 5;
+}
+
+.handle {
+    position: absolute;
+    top: calc(var(--handle) / -2);
+    left: calc(var(--handle) / -2);
+    width: var(--handle);
+    height: var(--handle);
+    border: 1.5px solid var(--selection);
+    background: #fff;
+    touch-action: none;
+}
+
+/* A larger invisible area makes the small squares easy to hit. */
+.handle::after {
+    content: "";
+    position: absolute;
+    inset: -10px;
+}
+
+.handle.top-left,
+.handle.bottom-right {
+    cursor: nwse-resize;
+}
+
+.handle.top-right,
+.handle.bottom-left {
+    cursor: nesw-resize;
+}
+
+.handle:hover,
+.headline.grabbed .handle,
+.headline:focus-visible .handle {
+    background: var(--selection);
+}
+
+.headline:focus-visible {
+    outline: none;
+}
+
+/* Tools: each fills the window with its canvas and its control panel. */
+.tool {
+    position: relative;
+    height: 100vh;
+    height: 100svh;
+    overflow: hidden;
+    background: #000;
+}
+
+/* p5 blocks touch gestures on every canvas, which would trap phones inside the tools. */
+.tool canvas {
+    touch-action: pan-y !important;
+}
+
+#gallery canvas,
+#gallery-visit canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+/* Control panel in the top left of each tool. Like the titles, every row of words is stretched over the full
+   width of the panel (WordRow in sketch.js). */
+.controls {
+    --row: clamp(26px, 4.4vh, 52px); /* Font size of the words. */
+    position: absolute;
+    top: 20px;
+    left: 20px;
+    z-index: 1;
+    width: clamp(270px, 24vw, 480px);
+    color: #fff;
+    font: 700 var(--row) / 0.73 "Inter", sans-serif; /* As high as the capital letters. */
+    text-transform: uppercase;
+}
+
+.word-row {
+    height: 0.95em; /* The letters and the space below them. */
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.word-row > div {
+    display: flex;
+    gap: 0.28em;
+    width: max-content;
+    white-space: pre;
+    transform-origin: 0 0;
+}
+
+/* Words to choose from: modes, sketches, groupings. */
+.word-row button {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: #444;
+    font: inherit;
+    text-transform: inherit;
+    cursor: pointer;
+    transition: color 0.1s;
+}
+
+.word-row button:hover {
+    color: #888;
+}
+
+.word-row button.marked {
+    color: #fff;
+}
+
+/* Sliders: a frame with a square to drag, like the diamond. One --s is a pixel of the 1440 wide design.
+   They have the color of the text around them. */
+.box-slider {
+    min-width: 0;
+}
+
+.box-slider label {
+    display: flex;
+    align-items: center;
+}
+
+.box-slider input {
+    appearance: none;
+    -webkit-appearance: none;
+    flex: 1;
+    min-width: 0;
+    height: calc(var(--slider-height, 63) * var(--s));
+    padding: 0 calc((var(--slider-height, 63) - 14 - var(--square, 30)) / 2 * var(--s)); /* The same space on all sides of the square. */
+    border: calc(7 * var(--s)) solid currentColor;
+    border-radius: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: grab;
+    touch-action: pan-y;
+}
+
+.box-slider input:active {
+    cursor: grabbing;
+}
+
+.box-slider input:focus-visible {
+    outline: 4px solid #0000ff;
+}
+
+/* Browsers ignore a rule with a part they do not know, so each one needs its own. */
+.box-slider input::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: calc(var(--square, 30) * var(--s));
+    height: calc(var(--square, 30) * var(--s));
+    border: 0;
+    border-radius: 0;
+    background: currentColor;
+}
+
+.box-slider input::-moz-range-thumb {
+    width: calc(var(--square, 30) * var(--s));
+    height: calc(var(--square, 30) * var(--s));
+    border: 0;
+    border-radius: 0;
+    background: currentColor;
+}
+
+/* Shows a value set elsewhere (e.g. by the mouse) and cannot be dragged. */
+.box-slider input:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* In the panels they are as high as the words, with their name in front. */
+.controls .box-slider {
+    --s: calc(0.73em / 63);
+    height: 0.95em;
+}
+
+.controls .box-slider span {
+    width: 64px;
+    font: 700 13px/1 "Inter", sans-serif;
+}
+
+/* Space between the groups of rows. */
+.controls .row-group {
+    margin-top: 0.5em;
+}
+
+/* Buttons that do something once look like the labels on the quotes. */
+.pill {
+    padding: 4px 12px;
+    border: 1px solid #000;
+    border-radius: 999px;
+    background: #fff;
+    color: #000;
+    font: 700 15px/1.2 "Inter", sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.pill:hover {
+    background: #000;
+    border-color: #fff;
+    color: #fff;
+}
+
+/* Draw: white on blue, like the slide before. The patterns keep their own colors. */
+#draw {
+    background: #0000ff;
+}
+
+#draw .box-slider input:focus-visible {
+    outline-color: #fff;
+}
+
+/* Draw: the panel fills the space that the square pattern leaves free. It only has sliders, spread evenly from the
+   top to the bottom. drawtool.js makes it as high as the pattern and sets --slider, the height of one slider. */
+#draw .controls {
+    width: max(270px, calc(100vw - 100vh - 20px));
+}
+
+#draw .controls > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+}
+
+#draw .box-slider {
+    --s: calc(var(--slider) / 63);
+    height: var(--slider);
+}
+
+#draw .box-slider span {
+    display: none;
+}
+
+/* The link below an opened image. */
+.source-link {
+    z-index: 101;
+    transform: translateX(-50%);
+}
+
+@media (max-width: 700px) {
+    .controls {
+        --row: clamp(22px, 4vh, 34px);
+        width: calc(100% - 40px);
+    }
+}
+
+/* In upright windows the pattern is below the panel. */
+@media (orientation: portrait) {
+    #draw .controls {
+        width: calc(100% - 40px);
+        height: max(380px, calc(100% - 100vw - 20px));
+    }
+}
+
+/* Draw: the <canvas> in index.html, sized and placed by drawtool.js. */
+#draw-canvas {
+    position: absolute;
+    border: 12px solid; /* More of the pattern's ground; drawtool.js sets the color. */
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .tool-handle,
+    .definition mark,
+    .definition mark.opened,
+    .tool-story .definition-arrow,
+    .tool-story .explanations,
+    .explanations p.current {
+        transition: none;
+    }
+}
+
+/* Sources at the end: a normal section as long as its list, white on black like its title.
+   The sizes follow the texts at the beginning, but never get too small to read on a phone. */
+.sources {
+    padding: calc(200 * var(--u)) calc(69 * var(--u)) calc(300 * var(--u));
+    background: #000;
+    color: #fff;
+    font-family: "Inter", sans-serif;
+    font-weight: 700;
+    letter-spacing: -0.023em;
+    line-height: 1.15;
+    user-select: text; /* So that the list can be copied. */
+    -webkit-user-select: text;
+}
+
+.sources article + article {
+    margin-top: calc(300 * var(--u));
+}
+
+/* Like the headlines of the texts, but they stay as they are. */
+.sources-headline {
+    margin-bottom: calc(80 * var(--u));
+    font-size: calc(110 * var(--u));
+    line-height: 0.8;
+    text-transform: uppercase;
+}
+
+.sources ul {
+    list-style: none;
+}
+
+/* One reference: its name, what it is, and how it informs the research. */
+.references li + li {
+    margin-top: max(28px, calc(70 * var(--u)));
+}
+
+.references strong {
+    display: block;
+    font-size: max(18px, calc(46 * var(--u)));
+}
+
+.references p {
+    margin-top: 0.3em;
+    font-size: max(15px, calc(32 * var(--u)));
+}
+
+.references .informs {
+    margin-top: 0.2em;
+}
+
+/* The bibliography is smaller, one entry per line. */
+.bibliography {
+    font-size: max(13px, calc(24 * var(--u)));
+}
+
+.bibliography li + li {
+    margin-top: 0.6em;
+}
+
+/* The links stay in the line and are underlined, so that they can be told apart. Long addresses may break anywhere. */
+.sources .slide-link {
+    display: inline;
+    height: auto;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    overflow-wrap: anywhere;
+}

@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tools for Tools</title>
+    <link rel="preload" href="assets/Fonts/inter-variable.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/p5@2.4.0/lib/p5.min.js"></script>
+</head>
+<body>
+    <main>
+        <!-- Title slides: page.js squashes each one into the part of the window its section covers. -->
+        <section class="slide">
+            <h1><img class="slide-art" src="assets/Titles/from-tools-of-tools.svg" alt="From tools of tools"></h1>
+        </section>
+        <section class="slide">
+            <h2><img class="slide-art" src="assets/Titles/to-tools-for-tools.svg" alt="To tools for tools"></h2>
+        </section>
+
+        <!-- Texts: pulling a headline out of shape changes the typography of its whole block (page.js). -->
+        <section class="texts">
+            <article class="statement">
+                <h2 class="headline"><span>Design Question</span></h2>
+                <p>How can permacomputing shape meta-tools that turn invisible limits into chosen constraints?</p>
+            </article>
+            <article class="statement">
+                <h2 class="headline"><span>Short Summary</span></h2>
+                <p>This research looks at how digital design tools quietly turn their developers' limits into the limits of designers' imagination, and how meta-tools built on permacomputing principles could make those limits visible again and let designers who code choose their own constraints.</p>
+            </article>
+            <article class="statement">
+                <h2 class="headline"><span>Intention</span></h2>
+                <p>Tools have always been all around us. Because we use digital design tools almost every day, we often don't notice how they change the way we think and act. Over time we start thinking within the creative limits of the tools instead of our own creative capacities. Design is always about working within limits, but those limits should not be invisible ones set by our tools. They should be constraints we choose ourselves. Such constraints help us create diverse media artifacts, while thinking within the limits of tools often leads to uniform design decisions. To break this, we need to reflect on our tools and bring our own constraints into the creative workflow instead of simply accepting the ones our tools hand us. Making our own tools is one way to do this. AI has made this easier than ever, but also faster and more careless: new tools appear every day, and many of them repeat what already exists. The question is no longer whether we can build our own tools, but how to build them deliberately. I want to explore how meta-tools, shaped by permacomputing, can change our relationship with tools: from inheriting their invisible limits to choosing our own constraints.</p>
+            </article>
+        </section>
+
+        <!-- "TOOLS?" stays in place while the page scrolls on. After a while the definition slides in from the right, over
+             all letters but the T. Clicking a framed term shows its explanation, and the T becomes a slider that goes down
+             by one position for every explanation that has been opened (page.js). -->
+        <section class="tool-story">
+            <div class="slide slide-blue">
+                <div class="slide-art">
+                    <!-- Written into the page instead of a file, so that page.js can move the pupils and form the heart. -->
+                    <!-- The drawing area (viewBox) is cropped to the letters: they end 2.5 pixels of the 1440 x 1024 design from the top and
+                         bottom of the slide (built into the drawings) and 5 pixels from its sides. The letters run from 34 to 1400 and from 20 to 996. -->
+                    <h2><svg role="img" aria-label="Tools?" preserveAspectRatio="none" viewBox="29.22 20 1375.56 976" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="1440" height="1024" fill="#0000FF"/>
+                        <path d="M34 191.685V22.383H248.562V191.685H168.579V993.617H113.982V191.685H34Z" fill="white"/>
+                        <path d="M504.859 508C504.859 611.093 499.459 698.801 488.659 771.12C477.944 843.439 463.316 898.679 444.777 936.838C426.323 974.691 405.573 993.617 382.526 993.617C359.31 993.617 338.474 974.538 320.02 936.378C301.566 898.218 286.981 842.977 276.266 770.659C265.551 698.339 260.193 610.786 260.193 508C260.193 404.907 265.551 317.2 276.266 244.88C286.981 172.561 301.566 117.476 320.02 79.623C338.474 41.463 359.31 22.383 382.526 22.383C405.573 22.383 426.323 41.463 444.777 79.623C463.316 117.476 477.944 172.561 488.659 244.88C499.459 317.2 504.859 404.907 504.859 508ZM448.859 508C448.859 441.22 446.095 384.903 440.568 339.049C435.125 293.196 427.429 258.421 417.479 234.725C407.529 211.029 395.878 199.181 382.526 199.181C369.175 199.181 357.524 211.029 347.574 234.725C337.624 258.421 329.885 293.196 324.357 339.049C318.915 384.903 316.193 441.22 316.193 508C316.193 574.78 318.915 631.097 324.357 676.951C329.885 722.805 337.624 757.58 347.574 781.276C357.524 804.972 369.175 816.819 382.526 816.819C395.878 816.819 407.529 804.972 417.479 781.276C427.429 757.58 435.125 722.805 440.568 676.951C446.095 631.097 448.859 574.78 448.859 508Z" fill="white"/>
+                        <path d="M778.665 508C778.665 611.093 773.265 698.801 762.465 771.12C751.75 843.439 737.122 898.679 718.583 936.838C700.129 974.691 679.379 993.617 656.332 993.617C633.116 993.617 612.28 974.538 593.826 936.378C575.372 898.218 560.787 842.977 550.072 770.659C539.356 698.339 533.999 610.786 533.999 508C533.999 404.907 539.356 317.2 550.072 244.88C560.787 172.561 575.372 117.476 593.826 79.623C612.28 41.463 633.116 22.383 656.332 22.383C679.379 22.383 700.129 41.463 718.583 79.623C737.122 117.476 751.75 172.561 762.465 244.88C773.265 317.2 778.665 404.907 778.665 508ZM722.665 508C722.665 441.22 719.901 384.903 714.373 339.049C708.931 293.196 701.234 258.421 691.284 234.725C681.335 211.029 669.684 199.181 656.332 199.181C642.981 199.181 631.33 211.029 621.38 234.725C611.43 258.421 603.691 293.196 598.163 339.049C592.721 384.903 589.999 441.22 589.999 508C589.999 574.78 592.721 631.097 598.163 676.951C603.691 722.805 611.43 757.58 621.38 781.276C631.33 804.972 642.981 816.819 656.332 816.819C669.684 816.819 681.335 804.972 691.284 781.276C701.234 757.58 708.931 722.805 714.373 676.951C719.901 631.097 722.665 574.78 722.665 508Z" fill="white"/>
+                        <path d="M812.397 993.617V22.383H867.632V824.315H979.633V993.617H812.397Z" fill="white"/>
+                        <!-- S, ? and its dot: data-heart has the same points in the places where they form the heart. -->
+                        <path class="heart-part" d="M1150.75 307.063C1149.73 269.844 1145.35 240.93 1137.61 220.321C1129.87 199.712 1119.37 189.407 1106.1 189.407C1097.09 189.407 1089.48 194.022 1083.27 203.249C1077.06 212.17 1072.3 224.628 1068.98 240.622C1065.75 256.618 1064.13 274.766 1064.13 295.067C1063.96 311.985 1064.94 326.749 1067.07 339.361C1069.28 351.972 1072.3 362.892 1076.13 372.12C1079.95 381.04 1084.37 388.884 1089.39 395.65C1094.41 402.111 1099.77 407.646 1105.47 412.261L1128.94 432.562C1140.33 441.79 1150.79 454.094 1160.32 469.474C1169.84 484.854 1178.09 503.771 1185.06 526.225C1192.04 548.679 1197.44 575.133 1201.27 605.585C1205.18 636.037 1207.18 670.949 1207.26 710.321C1207.18 768.149 1203.09 818.287 1195.01 860.735C1187.02 902.876 1175.45 935.636 1160.32 959.013C1145.26 982.083 1127.11 993.617 1105.85 993.617C1084.76 993.617 1066.39 981.928 1050.74 958.551C1035.18 935.174 1023.02 900.57 1014.26 854.738C1005.58 808.598 1001.03 751.539 1000.61 683.56H1054.06C1054.65 715.243 1057.16 741.696 1061.58 762.92C1066.09 783.836 1072.09 799.678 1079.57 810.444C1087.14 820.902 1095.69 826.131 1105.21 826.131C1114.56 826.131 1122.69 821.21 1129.57 811.366C1136.55 801.524 1141.95 787.836 1145.78 770.303C1149.6 752.77 1151.52 732.622 1151.52 709.859C1151.52 688.636 1149.77 670.795 1146.29 656.338C1142.88 641.881 1137.87 629.577 1131.23 619.426C1124.68 609.276 1116.65 600.048 1107.12 591.743L1078.68 565.905C1056.65 546.526 1039.26 516.229 1026.5 475.01C1013.75 433.792 1007.41 378.272 1007.5 308.447C1007.41 251.234 1011.62 201.25 1020.13 158.494C1028.71 115.738 1040.49 82.364 1055.46 58.372C1070.43 34.379 1087.44 22.383 1106.49 22.383C1125.88 22.383 1142.8 34.379 1157.26 58.372C1171.8 82.364 1183.11 115.738 1191.19 158.494C1199.27 201.25 1203.43 250.773 1203.69 307.063H1150.75Z" data-heart="M1177.00 306.99C1169.50 274.15 1159.30 244.79 1147.10 223.70C1135.00 202.50 1121.00 189.41 1106.10 189.41C1097.09 189.41 1089.48 194.02 1083.27 203.25C1077.06 212.17 1072.30 224.63 1068.98 240.62C1065.75 256.62 1064.13 274.77 1064.13 295.07C1063.96 311.98 1064.94 326.75 1067.07 339.36C1069.28 351.97 1072.30 362.89 1076.13 372.12C1079.95 381.04 1084.37 388.88 1089.39 395.65C1094.41 402.11 1099.77 407.65 1105.47 412.26L1128.94 432.56C1140.33 441.79 1150.79 454.09 1160.32 469.47C1169.84 484.85 1178.09 503.77 1185.06 526.22C1192.04 548.68 1197.44 575.13 1201.27 605.59C1205.18 636.04 1207.18 670.95 1207.26 710.32C1207.18 768.15 1203.09 818.29 1195.01 860.74C1187.02 902.88 1175.45 935.64 1160.32 959.01C1145.26 982.08 1127.11 993.62 1105.85 993.62C1084.76 993.62 1066.39 981.93 1050.74 958.55C1035.18 935.17 1023.02 900.57 1014.26 854.74C1005.58 808.60 1001.03 751.54 1000.61 683.56H1054.06C1054.65 715.24 1057.16 741.70 1061.58 762.92C1066.09 783.84 1072.09 799.68 1079.57 810.44C1087.14 820.90 1095.69 826.13 1105.21 826.13C1114.56 826.13 1122.69 821.21 1129.57 811.37C1136.55 801.52 1141.95 787.84 1145.78 770.30C1149.60 752.77 1151.52 732.62 1151.52 709.86C1151.52 688.64 1149.77 670.80 1146.29 656.34C1142.88 641.88 1137.87 629.58 1131.23 619.43C1124.68 609.28 1116.65 600.05 1107.12 591.74L1078.68 565.90C1056.65 546.53 1039.26 516.23 1026.50 475.01C1013.75 433.79 1007.41 378.27 1007.50 308.45C1007.41 251.23 1011.62 201.25 1020.13 158.49C1028.71 115.74 1040.49 82.36 1055.46 58.37C1070.43 34.38 1087.44 22.38 1106.49 22.38C1125.88 22.38 1142.80 34.38 1157.26 58.37C1171.80 82.36 1183.11 115.74 1191.19 158.49C1196.00 200.51 1190.00 263.20 1178.00 306.99H1177.00Z" fill="white"/>
+                        <path class="heart-part" d="M1282.9 702.439C1282.9 697.162 1282.9 691.895 1282.9 686.618C1282.98 632.353 1284.3 589.094 1286.85 556.841C1289.49 524.597 1293.31 498.543 1298.33 478.7C1303.35 458.856 1309.39 440.868 1316.45 424.736C1321.72 412.336 1326.44 399.465 1330.61 386.132C1334.77 372.799 1338.09 358.072 1340.56 341.94C1343.02 325.507 1344.25 307.208 1344.25 287.054C1344.25 265.655 1342.85 246.895 1340.05 230.773C1337.24 214.651 1333.45 202.241 1328.69 193.563C1324.01 184.875 1318.83 180.531 1313.13 180.531C1307.6 180.531 1302.37 185.036 1297.44 194.025C1292.51 202.713 1288.47 215.734 1285.32 233.1C1282.17 250.155 1280.47 271.393 1280.22 296.825C1262.87 296.825 1245.52 296.825 1228.17 296.825C1228.6 234.806 1232.68 183.641 1240.42 143.322C1248.16 102.701 1258.4 72.464 1271.16 52.62C1283.92 32.465 1297.99 22.383 1313.38 22.383C1330.31 22.383 1345.28 32.616 1358.29 53.082C1371.3 73.236 1381.5 102.541 1388.9 140.994C1396.3 179.448 1400 225.807 1400 280.081C1400 316.358 1398.34 348.611 1395.03 376.832C1391.79 404.742 1387.24 429.552 1381.38 451.251C1375.51 472.65 1368.58 492.032 1360.58 509.398C1353.86 523.975 1348.34 539.164 1344 554.985C1339.75 570.795 1336.56 589.094 1334.43 609.871C1332.39 630.648 1331.33 656.23 1331.24 686.618C1331.24 691.895 1331.24 697.162 1331.24 702.439C1315.13 702.439 1299.01 702.439 1282.9 702.439Z" data-heart="M1192.90 696.94C1192.90 691.71 1192.90 686.48 1192.90 681.25C1192.98 627.42 1194.30 584.51 1196.85 552.52C1199.49 520.54 1204.12 494.70 1210.73 475.01C1217.97 455.33 1226.40 437.49 1235.80 421.48C1242.91 409.18 1249.55 396.42 1255.64 383.19C1261.60 369.97 1266.70 355.36 1270.77 339.36C1274.40 323.06 1276.23 304.91 1276.25 284.91C1276.25 263.69 1274.85 245.08 1272.05 229.09C1269.24 213.10 1265.45 200.79 1260.69 192.18C1256.01 183.56 1250.83 179.25 1245.13 179.25C1235.42 179.37 1226.17 185.75 1217.63 196.83C1209.09 207.90 1201.27 223.67 1194.41 242.55C1187.56 261.43 1181.67 283.43 1177.00 306.99C1177.00 306.99 1176.00 306.99 1176.00 306.99C1168.00 255.24 1166.89 206.37 1171.01 164.21C1175.14 122.04 1184.50 86.59 1197.45 61.67C1210.39 36.75 1226.92 22.38 1245.38 22.38C1262.31 22.38 1277.28 32.53 1290.29 52.83C1303.30 72.83 1313.50 101.89 1320.90 140.04C1328.30 178.18 1332.00 224.16 1332.00 278.00C1331.78 313.98 1327.94 345.98 1321.33 373.97C1314.12 401.65 1305.88 426.26 1296.97 447.79C1288.53 469.01 1279.83 488.24 1270.86 505.46C1263.86 519.92 1258.34 534.99 1254.00 550.68C1249.75 566.36 1246.56 584.51 1244.43 605.12C1242.39 625.73 1241.33 651.11 1241.24 681.25C1241.24 686.48 1241.24 691.71 1241.24 696.94C1225.13 696.94 1209.01 696.94 1192.90 696.94Z" fill="white"/>
+                        <path class="heart-part" d="M1308.15 993.617C1299.65 993.617 1292.38 982.55 1286.34 960.417C1280.39 937.976 1277.45 911.096 1277.54 879.798C1277.45 848.817 1280.39 822.255 1286.34 800.132C1292.38 777.998 1299.65 766.931 1308.15 766.931C1316.23 766.931 1323.33 777.998 1329.46 800.132C1335.58 822.255 1338.68 848.817 1338.77 879.798C1338.68 900.664 1337.2 919.79 1334.3 937.178C1331.5 954.249 1327.8 968.006 1323.21 978.438C1318.61 988.554 1313.6 993.617 1308.15 993.617Z" data-heart="M1250.15 992.23C1241.65 992.23 1234.38 981.47 1228.34 959.93C1222.39 938.10 1219.45 911.95 1219.54 881.50C1219.45 851.36 1222.39 825.51 1228.34 803.99C1234.38 782.45 1241.65 771.69 1250.15 771.69C1258.23 771.69 1265.33 782.45 1271.46 803.99C1277.58 825.51 1280.68 851.36 1280.77 881.50C1280.68 901.80 1279.20 920.41 1276.30 937.32C1273.50 953.93 1269.80 967.32 1265.21 977.47C1260.61 987.31 1255.60 992.23 1250.15 992.23Z" fill="white"/>
+                        <path class="pupil" d="M413.214 649.121C413.214 669.586 412.171 686.995 410.084 701.349C408.013 715.704 405.187 726.669 401.605 734.244C398.04 741.758 394.031 745.514 389.578 745.514C385.092 745.514 381.066 741.727 377.501 734.153C373.935 726.578 371.117 715.613 369.047 701.258C366.977 686.903 365.941 669.524 365.941 649.121C365.941 628.658 366.977 611.249 369.047 596.895C371.117 582.539 373.935 571.604 377.501 564.091C381.066 556.517 385.092 552.729 389.578 552.729C394.031 552.729 398.04 556.517 401.605 564.091C405.187 571.604 408.013 582.539 410.084 596.895C412.171 611.249 413.214 628.658 413.214 649.121Z" fill="white"/>
+                        <path class="pupil" d="M690.772 649.121C690.772 669.586 689.729 686.995 687.642 701.349C685.572 715.704 682.746 726.669 679.164 734.244C675.598 741.758 671.589 745.514 667.136 745.514C662.651 745.514 658.625 741.727 655.059 734.153C651.494 726.578 648.676 715.613 646.605 701.258C644.535 686.903 643.5 669.524 643.5 649.121C643.5 628.658 644.535 611.249 646.605 596.895C648.676 582.539 651.494 571.604 655.059 564.091C658.625 556.517 662.651 552.729 667.136 552.729C671.589 552.729 675.598 556.517 679.164 564.091C682.746 571.604 685.572 582.539 687.642 596.895C689.729 611.249 690.772 628.658 690.772 649.121Z" fill="white"/>
+                    </svg></h2>
+                    <div class="definition">
+                        <div class="definition-layout">
+                            <p class="definition-text">A digital design tool is a set of <mark role="button" tabindex="0">limits defined by its maker</mark> and encountered differently by <span class="keep"><mark role="button" tabindex="0">each user</mark>.</span> Usually a <mark role="button" tabindex="0">black box</mark> that is <span class="keep"><mark role="button" tabindex="0">never finished</mark>,</span> it <mark role="button" tabindex="0">mediates between user and outcome</mark> within a larger <span class="keep"><mark role="button" tabindex="0">workflow</mark>,</span> and through daily use, its <mark role="button" tabindex="0">invisible limits</mark> become its users' <span class="keep"><mark role="button" tabindex="0">habits</mark>.</span></p>
+                            <div class="definition-arrow"></div>
+                            <!-- One explanation per marked term, in the same order, with a quote below it. -->
+                            <div class="explanations">
+                                <p><span class="explanation-text">The maker's imagination and intentions decide what a tool can do. Because it is built for a target group, it mainly does what most people want.</span><span class="explanation-quote">“Software is a commercial mass product, so it is not made for individuals but for a target group …”</span><span class="explanation-source">— Jan Middendorp</span></p>
+                                <p><span class="explanation-text">The same tool offers different possibilities to different people. The user's skill and knowledge form a second limit within the first.</span><span class="explanation-quote">“… just as limited or versatile as the person operating it.”</span><span class="explanation-source">— Jan Middendorp</span></p>
+                                <p><span class="explanation-text">Its inner workings remain hidden. Most tools are closed source, and even experts can no longer follow what happens inside.<br>→ you can use it, but not change how it works</span><span class="explanation-quote">“… the internal processes are no longer comprehensible even to experts.”</span><span class="explanation-source">— Achim Mohné</span></p>
+                                <p><span class="explanation-text">A tool is constantly updated to serve the majority. Features pile up according to collective demand rather than the needs of the individual user.</span><span class="explanation-quote">“Rather than evolving, they ‘bloated’.”</span><span class="explanation-source">— Nolwenn Maudet</span></p>
+                                <p><span class="explanation-text">The user rarely works on the outcome directly. Every idea is translated through the tool, and only what the tool can express reaches the result.</span><span class="explanation-quote">“… humans can only want what the apparatus can do.”</span><span class="explanation-source">— Vilém Flusser, via Achim Mohné</span></p>
+                                <p><span class="explanation-text">A tool rarely stands alone. It is one step in a chain of tools, methods and people, and its limits carry over into every step that follows. The more a tool can do, the more it takes over the whole chain.</span><span class="explanation-quote">“… mainstream tools are so versatile that they get confused with the workflow.”</span><span class="explanation-source">— Tim Rodenbröker</span></p>
+                                <p><span class="explanation-text">Built-in limits rarely feel like limits. They feel like the way design works, so they are seldom questioned.</span><span class="explanation-quote">“Design software was a dead angle in the design process.”</span><span class="explanation-source">— Nolwenn Maudet</span></p>
+                                <p><span class="explanation-text">Through repeated use, a tool's limits become habits. The user starts to think within them, which makes ideas beyond the tool harder to imagine.</span><span class="explanation-quote">“We have become tools of the tools.”</span><span class="explanation-source">— Achim Mohné</span></p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="tool-slider" role="progressbar" aria-label="Opened explanations">
+                        <div class="tool-handle"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        <section class="slide slide-blue">
+            <h2><img class="slide-art" src="assets/Titles/meta-tools.svg" alt="Meta-tools: tools to build tools"></h2>
+        </section>
+        <!-- Brush: the pages are painted over each other, in this order, and then from the beginning (quotetools.js).
+             The title is a drawing: data-title is its place and size in the 1440 x 1024 design.
+             data-brush: the brush is larger here, 7 pixels across instead of 5. data-outline: its frame is red, not blue. -->
+        <section class="slide quote-tool" data-tool="brush" data-brush="7" data-outline="#ff0000">
+            <div class="slide-art">
+                <canvas></canvas>
+                <div class="pages" hidden>
+                    <article data-paper="#ff0000" data-ink="#fff">
+                        <img src="assets/Titles/limits-and-constraints.svg" alt="Limits and constraints" data-title="5 0 1430 1024">
+                    </article>
+                    <article data-paper="#fff" data-ink="#ff0000">
+                        <img src="assets/Titles/limits.svg" alt="Limits:" data-title="5 0 1430 512">
+                        <p>External limits set by someone else, like budget, time, materials or the tools we use. The ones built into our tools often go unnoticed.</p>
+                    </article>
+                    <article data-paper="#ff0000" data-ink="#fff">
+                        <img src="assets/Titles/constraints-wide.svg" alt="Constraints:" data-title="5 0 1430 512">
+                        <p>Limits we choose ourselves, as a frame for our thinking.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+        <section class="slide slide-green">
+            <h2><img class="slide-art" src="assets/Titles/how-did-we-get-here.svg" alt="How did we get here?"></h2>
+        </section>
+        <!-- Two shapes choose what fills the slide (page.js): the diamond shows Slanted, the triangle Coding Systems. Only the
+             selected one has its inner shape, which can be dragged. Every panel belongs to a place in one of the shapes;
+             in between, the panels share the height. data-place is where the inner shape is then, measured from the
+             middle of the shape's box. The first panel of a shape is its middle, the others go around clockwise. -->
+        <section class="slide slide-green shapes">
+            <div class="slide-art">
+                <div class="shape selected" id="diamond" role="slider" tabindex="0" aria-label="Slanted 47">
+                    <div class="inner-shape"></div>
+                </div>
+                <div class="shape" id="triangle" role="slider" tabindex="0" aria-label="Coding Systems">
+                    <img src="assets/Titles/triangle.svg" alt="">
+                    <img class="inner-shape" src="assets/Titles/triangle-inner.svg" alt="">
+                </div>
+                <div class="panels">
+                    <h2 class="panel" data-shape="diamond" data-place="0 0" data-name="Slanted Publishers">
+                        <img src="assets/Titles/slanted-publishers.svg" alt="Slanted Publishers">
+                    </h2>
+                    <div class="panel" data-shape="diamond" data-place="0 -99.5" data-name="Cover">
+                        <a href="https://www.slanted.de/product/slanted-magazine-47-digital-tools/" class="slide-link" target="_blank" rel="noopener" draggable="false">
+                            <img class="cover" src="assets/Images/slanted-47-digital-tools.png" alt="Cover of Slanted 47, Digital Tools: a skull made of red and blue pixel patterns">
+                        </a>
+                    </div>
+                    <h3 class="panel" data-shape="diamond" data-place="99.5 0" data-name="Jan Middendorp">
+                        <img src="assets/Titles/jan-middendorp.svg" alt="Jan Middendorp">
+                    </h3>
+                    <!-- The gallery from the end of the page visits this place as a globe, see setStage in sketch.js. -->
+                    <div class="panel" data-shape="diamond" data-place="0 99.5" data-name="Digital tools">
+                        <div id="gallery-visit"></div>
+                    </div>
+                    <h3 class="panel" data-shape="diamond" data-place="-99.5 0" data-name="Achim Mohné">
+                        <img src="assets/Titles/achim-mohne.svg" alt="Achim Mohné">
+                        <img class="accent" src="assets/Titles/achim-mohne-accent.svg" alt="">
+                    </h3>
+                    <h2 class="panel" data-shape="triangle" data-place="0 35.5" data-name="Coding Systems">
+                        <img src="assets/Titles/coding-systems-full.svg" alt="Coding Systems">
+                    </h2>
+                    <h3 class="panel" data-shape="triangle" data-place="0 -72.6" data-name="On Tools">
+                        <a href="https://codingsystems.info/on-tools/" class="slide-link" target="_blank" rel="noopener" draggable="false"><img src="assets/Titles/on-tools.svg" alt="On Tools"></a>
+                    </h3>
+                    <h3 class="panel" data-shape="triangle" data-place="97.2 90.6" data-name="Martin Lorenz">
+                        <img src="assets/Titles/martin-lorenz-full.svg" alt="Martin Lorenz">
+                    </h3>
+                    <h3 class="panel" data-shape="triangle" data-place="-94.2 87.6" data-name="Tim Rodenbröker">
+                        <img src="assets/Titles/tim-rodenbroeker-full.svg" alt="Tim Rodenbröker">
+                        <img class="dots" src="assets/Titles/tim-rodenbroeker-dots-full.svg" alt="">
+                    </h3>
+                </div>
+            </div>
+        </section>
+
+        <!-- Quotes, handled with a tool (quotetools.js). To leave one out, delete its <section>.
+             The words of the quotes are at the end of this file. -->
+        <section class="slide quote-tool" data-tool="magnifier">
+            <div class="slide-art">
+                <canvas></canvas>
+            </div>
+        </section>
+        <section class="slide slide-black">
+            <h2><a href="https://permacomputing.net" class="slide-link" target="_blank" rel="noopener" draggable="false"><img class="slide-art" src="assets/Titles/permacomputing.svg" alt="Permacomputing"></a></h2>
+        </section>
+        <!-- What permacomputing is, in four texts next to each other, and then its source. The slider or a swipe moves them sideways (page.js). -->
+        <section class="slide long-quote">
+            <div class="slide-art">
+                <img class="quote-mark" src="assets/Titles/quote-open.svg" alt="">
+                <div class="quote-window">
+                    <blockquote class="quote-strip">
+                        <p>Permacomputing is both a concept and <mark>a community</mark> of practice oriented around issues of resilience and regenerativity in computer and network technology inspired by permaculture.</p>
+                        <p>There are huge environmental and societal issues in today's computing, and permacomputing specifically wants to challenge them in the same way as permaculture has challenged industrial agriculture. With that said, permacomputing is an <mark class="unbroken">anti-capitalist</mark> political project. It is driven by several strands of anarchism, decoloniality, intersectional feminism, post-marxism, <mark>degrowth,</mark> ecologism.</p>
+                        <p>Permacomputing is also a utopian ideal that needs a lot of rethinking, rebuilding and technical design work to put in practice. This is why a lot of material on this wiki is highly technical.</p>
+                        <p>Most importantly, there is no permacomputing kit to buy. See permacomputing as invitation to collectively and radically <mark>rethink computational culture.</mark> It is not a tech solution searching for a problem. <mark>You are free to start your own initiative and use the term permacomputing, however please make sure you understand the purpose and ethos of this project :)</mark></p>
+                        <p class="quote-source"><a href="https://permacomputing.net" class="slide-link" target="_blank" rel="noopener" draggable="false">— Permacomputing Wiki</a></p>
+                    </blockquote>
+                </div>
+                <img class="quote-mark" src="assets/Titles/quote-close.svg" alt="">
+                <div class="quote-slider">
+                    <input type="range" min="0" max="4" value="0" step="any" aria-label="Part of the text">
+                </div>
+            </div>
+        </section>
+        <!-- The principles of permacomputing. The one under the pointer grows and squishes the others flat (page.js).
+             The slide is a link to them; on a touch screen the first tap only lets a principle grow.
+             --lines is how many lines a principle has. -->
+        <section class="slide principles">
+            <a href="https://permacomputing.net/principles/" class="slide-link" target="_blank" rel="noopener" draggable="false">
+                <ul class="slide-art">
+                    <li class="inverted"><img src="assets/Titles/Principles/hope-for-the-best.svg" alt="Hope for the best, prepare for the worst"></li>
+                    <li><img src="assets/Titles/Principles/observe-first.svg" alt="Observe first"></li>
+                    <li class="inverted"><img src="assets/Titles/Principles/not-doing.svg" alt="Not doing"></li>
+                    <li><img src="assets/Titles/Principles/expose-the-seams.svg" alt="Expose the seams"></li>
+                    <li class="inverted" style="--lines: 2"><img src="assets/Titles/Principles/consider-carefully.svg" alt="Consider carefully the interaction between simplicity, complexity and scale"></li>
+                </ul>
+            </a>
+        </section>
+        <!-- The pixels follow the pointer; a click (or a tap on a phone) opens 128kb.eu. -->
+        <section class="slide quote-tool" data-tool="bitmap" data-text="128KB">
+            <div class="slide-art">
+                <a href="https://128kb.eu" class="slide-link" target="_blank" rel="noopener" draggable="false"><canvas></canvas></a>
+            </div>
+        </section>
+        <!-- Draw: the tool in drawtool.js draws the 128 x 128 patterns into this canvas, 8 times larger. -->
+        <section class="tool" id="draw">
+            <canvas id="draw-canvas" width="1024" height="1024"></canvas>
+        </section>
+
+        <!-- The gallery is not shown any more. sketch.js still starts its canvas in here, and from here it visits the
+             slide with the shapes, where it is the globe. -->
+        <div id="gallery" hidden></div>
+
+        <!-- Sources: a typed title, then a normal section as long as its list (not a slide, so it is not squashed). -->
+        <section class="slide slide-black typed">
+            <h2 class="slide-art">Sources</h2>
+        </section>
+        <section class="sources">
+            <article>
+                <h2 class="sources-headline">Key references</h2>
+                <ul class="references">
+                    <li><strong>Slanted #47 – Digital Tools</strong><p>A whole issue on how digital tools shape design, and where I found Jan Middendorp and Achim Mohné.</p><p class="informs">→ My starting point.</p></li>
+                    <li><strong>Jan Middendorp, on LettError</strong><p>Software is made “for a target group”, which leads to “computer-driven uniformity”. The limits a client sets are legitimate. The limits of software are arbitrary.</p><p class="informs">→ Informs the problem, and my distinction between limits and constraints.</p></li>
+                    <li><strong>Achim Mohné, after Vilém Flusser</strong><p>“We have become tools of the tools”: the machines we program end up governing us.</p><p class="informs">→ Informs how tools shape their users, and my title.</p></li>
+                    <li><strong>Coding Systems, On Tools (Martin Lorenz, Tim Rodenbröker)</strong><p>Meta-tools, a “downgrade attitude”, and tools that are small, sharp and humble.</p><p class="informs">→ Informs what a meta-tool, and a good tool, can be.</p></li>
+                    <li><strong>Nolwenn Maudet, Designing Design Tools</strong><p>Designers question every material and brief, but not their software: a “dead angle”.</p><p class="informs">→ Informs the invisible limits in my question.</p></li>
+                    <li><strong>Permacomputing</strong><p>Computing that is resilient, frugal and transparent. Its principles answer my definition of a tool: “Expose the seams” against the black box, “Not doing” against tools that are never finished, “Observe first” against habits.</p><p class="informs">→ The principles that shape my meta-tools.</p></li>
+                    <li><strong>Steve Erro, Limitations vs. Constraints</strong><p>Limitations are external. Constraints are self-imposed.</p><p class="informs">→ My definitions of both.</p></li>
+                    <li><strong>128KB</strong><p>GIFs made with code, under 128 kilobytes: a chosen limit as a creative constraint.</p><p class="informs">→ What chosen constraints look like in practice.</p></li>
+                    <li><strong>Tools Collection (own research)</strong><p>Web tools that share the same sliders, presets and effects.</p><p class="informs">→ Evidence of the flood of uniform tools.</p></li>
+                </ul>
+            </article>
+            <article>
+                <h2 class="sources-headline">Bibliography</h2>
+                <ul class="bibliography">
+                    <li>Coding Systems (Martin Lorenz, Tim Rodenbröker). On Tools. 2026. <a href="https://codingsystems.info/on-tools/" class="slide-link" target="_blank" rel="noopener" draggable="false">https://codingsystems.info/on-tools/</a></li>
+                    <li>Erro, Steve. Limitations vs. Constraints. Medium. <a href="https://medium.com/@SteveErro/limitations-vs-constraints-575d9334ed2f" class="slide-link" target="_blank" rel="noopener" draggable="false">https://medium.com/@SteveErro/limitations-vs-constraints-575d9334ed2f</a></li>
+                    <li>Flusser, Vilém. Towards a Philosophy of Photography. 1983. English edition: Reaktion Books, 2000. Quoted via Achim Mohné.</li>
+                    <li>Maudet, Nolwenn. Designing Design Tools. PhD thesis, 2017. “Bloated” is her quote of McGrenere (2000). <a href="https://designing-design-tools.nolwennmaudet.com" class="slide-link" target="_blank" rel="noopener" draggable="false">https://designing-design-tools.nolwennmaudet.com</a></li>
+                    <li>Middendorp, Jan. Text on LettError. In: Slanted Magazine #47 – Digital Tools. Slanted Publishers, 2026, pp. 01–07.</li>
+                    <li>Mohné, Achim. Homo digitalis as tool of digital tools. In: Slanted Magazine #47 – Digital Tools. Slanted Publishers, 2026, pp. 08–13.</li>
+                    <li>Permacomputing Wiki. <a href="https://permacomputing.net" class="slide-link" target="_blank" rel="noopener" draggable="false">https://permacomputing.net</a> – Principles: <a href="https://permacomputing.net/principles/" class="slide-link" target="_blank" rel="noopener" draggable="false">https://permacomputing.net/principles/</a></li>
+                    <li>Slanted Magazine #47 – Digital Tools. <a href="https://www.slanted.de/product/slanted-magazine-47-digital-tools/" class="slide-link" target="_blank" rel="noopener" draggable="false">https://www.slanted.de/product/slanted-magazine-47-digital-tools/</a></li>
+                    <li>128KB. <a href="https://128kb.eu" class="slide-link" target="_blank" rel="noopener" draggable="false">https://128kb.eu</a></li>
+                    <li>Tools in the gallery: each one links to its original source through “Open original source”.</li>
+                </ul>
+            </article>
+        </section>
+    </main>
+
+    <!-- The quotes for the tools above. Only type the words. Without a name, leave out the <cite>. -->
+    <div id="quotes" hidden>
+        <blockquote>
+            <p>“We are limited by the developers’ creative limitations.”</p>
+            <cite>Martin Lorenz</cite>
+        </blockquote>
+        <blockquote>
+            <p>“For me, in a perfect world, there would be broad adoption of meta-tools – tools to build tools – paired with a downgrade attitude – a mindset of ingenuity that generates elegant artifacts, enchanting through structural minimalism. A well made tool is humble, it knows its place. It’s small and it’s sharp. It helps people to do good, collaborative work.”</p>
+            <cite>Tim Rodenbröker</cite>
+        </blockquote>
+        <blockquote>
+            <p>“We have become tools of the tools.”</p>
+            <cite>Achim Mohné</cite>
+        </blockquote>
+        <blockquote>
+            <p>“We all have our personal tastes and like to challenge the tools we are working with. Isn’t it fun to misuse your tools?”</p>
+            <cite>Martin Lorenz</cite>
+        </blockquote>
+        <blockquote>
+            <p>“… monotonous computer-driven uniformity.”</p>
+            <cite>Jan Middendorp</cite>
+        </blockquote>
+        <blockquote>
+            <p>“Most digital tools and technical apparatuses are ‘consumer machines’.”</p>
+            <cite>Achim Mohné</cite>
+        </blockquote>
+        <blockquote>
+            <p>“Software is often so rigid it does not let you make inspirational mistakes, you just make functional errors.”</p>
+            <cite>Martin Lorenz</cite>
+        </blockquote>
+        <blockquote>
+            <p>“… if the world of ideas fits inside the world of tools.”</p>
+            <cite>Jan Middendorp</cite>
+        </blockquote>
+        <blockquote>
+            <p>“Our potential, therefore, is constrained by the technology and tools available.”</p>
+            <cite>Achim Mohné</cite>
+        </blockquote>
+        <blockquote>
+            <p>“Bad design creates bloat and noise. Bad design is driven by individual ambition rather than elegance and simplicity.”</p>
+            <cite>Tim Rodenbröker</cite>
+        </blockquote>
+        <blockquote>
+            <p>“Today’s monopolism of political power, technology, and capital, supported by breathtaking, exponentially increasing speed, forms a highly toxic mixture, composed of myriads of predominantly digital tools.”</p>
+            <cite>Achim Mohné</cite>
+        </blockquote>
+        <blockquote>
+            <p>“I wish tools would treat us less like users and more like creative beings. This is the real challenge when designing tools: To design creative workflows in which these tools are embedded.”</p>
+            <cite>Martin Lorenz</cite>
+        </blockquote>
+        <blockquote>
+            <p>“The paradox of designing like Just and Erik is that a lot of individually written tools are only efficient (in the sense of saving time) if the same sort of design is repeated a large number of times; but that is a very rare occurrence.”</p>
+            <cite>Jan Middendorp</cite>
+        </blockquote>
+        <blockquote>
+            <p>“The history of humanity can be easily divided into epochs defined by the evolution of its tools.”</p>
+            <cite>Achim Mohné</cite>
+        </blockquote>
+        <blockquote>
+            <p>“… to design is to make images within given limitations.”</p>
+            <cite>Jan Middendorp</cite>
+        </blockquote>
+        <blockquote>
+            <p>Media autopsy → trying to understand the medium by disassembling it</p>
+            <cite>Achim Mohné</cite>
+        </blockquote>
+    </div>
+
+    <script src="page.js"></script>
+    <script src="scroll.js"></script>
+    <script src="quotetools.js"></script>
+    <script src="constraints.js"></script>
+    <script src="drawtool.js"></script>
+    <script src="sketch.js"></script>
+</body>
+</html>
