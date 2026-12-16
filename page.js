@@ -96,7 +96,7 @@ const QUOTE_GAP = 0.02; // Space between the lines, as a share of the height.
 const quotePen = document.createElement("canvas").getContext("2d");
 
 const quoteLines = new Map(); // Lines that have been measured already.
-const quotePieces = new Map(); // All possible lines of a quote.
+const quotePieces = new Map(); // The possible lines of a quote, as far as they have been needed.
 
 function measureQuoteLine(text) {
     if (quoteLines.has(text)) {
@@ -104,39 +104,38 @@ function measureQuoteLine(text) {
     }
     quotePen.font = '700 100px "Inter"'; // The same as in style.css.
     const size = quotePen.measureText(text);
+    const shape = measureShape(text);
     const line = {
         text,
         left: size.actualBoundingBoxLeft,
         width: size.actualBoundingBoxLeft + size.actualBoundingBoxRight,
-        ascent: size.actualBoundingBoxAscent,
-        height: size.actualBoundingBoxAscent + size.actualBoundingBoxDescent,
-        baseline: 50 + (size.fontBoundingBoxAscent - size.fontBoundingBoxDescent) / 2,
-        letters: measureLetters(text)
-    };
-    if (line.letters) {
         // The line is only as tall as its letters after squashing.
-        line.ascent = Math.max(...line.letters.map((letter) => letter.ascent));
-        line.height = line.ascent + Math.max(...line.letters.map((letter) => letter.descent));
-    }
+        ascent: shape.isSquashed ? shape.ascent : size.actualBoundingBoxAscent,
+        height: shape.isSquashed ? shape.ascent + shape.descent : size.actualBoundingBoxAscent + size.actualBoundingBoxDescent,
+        baseline: 50 + (size.fontBoundingBoxAscent - size.fontBoundingBoxDescent) / 2
+    };
+    // Where every letter stands is only worked out when the line is drawn: finding the line breaks of a long quote
+    // tries thousands of lines, and measuring all their letters would take seconds.
+    let letters;
+    Object.defineProperty(line, "letters", {
+        get: () => letters === undefined ? (letters = shape.isSquashed ? measureLetters(text) : null) : letters,
+        enumerable: true
+    });
     quoteLines.set(text, line);
     return line;
 }
 
 // Round letters (O, S, C, G, 8, ...) reach a little above and below the straight ones, so that they look as big.
 // Stretched this tall, they would stick out, so they are squashed to the height of the straight letters, one by one,
-// and round dots move up onto the baseline. For every letter: where it starts (x, in the 100 pixel font), how high and
-// low it reaches afterwards, and how it is squashed, measured from the baseline: a point y below it moves to
-// k * y + shift. null if a line has no round letters.
-function measureLetters(text) {
-    const cap = quotePen.measureText("H").actualBoundingBoxAscent;
-    const overshoot = 0.06 * cap; // Round letters stick out less than this.
-    const chars = [...text];
-    const letters = [];
-    let isNeeded = false;
-    chars.forEach((char, i) => {
-        if (char === " ") {
-            return;
-        }
+// and round dots move up onto the baseline. For a single letter: how high and low it reaches afterwards, and how it is
+// squashed, measured from the baseline: a point y below it moves to k * y + shift.
+const quoteLetters = new Map(); // Letters that have been measured already.
+
+function squashLetter(char) {
+    if (!quoteLetters.has(char)) {
+        quotePen.font = '700 100px "Inter"';
+        const cap = quotePen.measureText("H").actualBoundingBoxAscent;
+        const overshoot = 0.06 * cap; // Round letters stick out less than this.
         const size = quotePen.measureText(char);
         const ascent = size.actualBoundingBoxAscent;
         const descent = size.actualBoundingBoxDescent;
@@ -150,25 +149,79 @@ function measureLetters(text) {
             newDescent = 0;
         }
         const k = (newAscent + newDescent) / (ascent + descent);
-        isNeeded ||= newAscent !== ascent || newDescent !== descent;
+        quoteLetters.set(char, {
+            width: size.width, k, shift: k * ascent - newAscent, ascent: newAscent, descent: newDescent,
+            isSquashed: newAscent !== ascent || newDescent !== descent
+        });
+    }
+    return quoteLetters.get(char);
+}
+
+// How high and low the letters of a line reach after squashing, and whether any of them is squashed at all.
+function measureShape(text) {
+    let ascent = -Infinity;
+    let descent = -Infinity;
+    let isSquashed = false;
+    for (const char of text) {
+        if (char !== " ") {
+            const letter = squashLetter(char);
+            ascent = Math.max(ascent, letter.ascent);
+            descent = Math.max(descent, letter.descent);
+            isSquashed ||= letter.isSquashed;
+        }
+    }
+    return { ascent, descent, isSquashed };
+}
+
+// Every letter of a line that has round letters: where it starts (x, in the 100 pixel font) and how it is squashed.
+function measureLetters(text) {
+    quotePen.font = '700 100px "Inter"';
+    const chars = [...text];
+    const letters = [];
+    chars.forEach((char, i) => {
+        if (char === " ") {
+            return;
+        }
+        const { width, k, shift, ascent, descent } = squashLetter(char);
         // The width of everything up to and with this letter, minus its own: also the space between two letters.
-        const x = quotePen.measureText(chars.slice(0, i + 1).join("")).width - size.width;
-        letters.push({ char, x, k, shift: k * ascent - newAscent, ascent: newAscent, descent: newDescent });
+        const x = quotePen.measureText(chars.slice(0, i + 1).join("")).width - width;
+        letters.push({ char, x, k, shift, ascent, descent });
     });
-    return isNeeded ? letters : null;
+    return letters;
 }
 
 // Finds the line breaks that bring all letters closest to QUOTE_STRETCH.
+const quoteBreaks = new Map(); // The best line breaks found already, for every quote and size.
+
 function breakQuote(words, width, height) {
     const key = words.join(" ");
-    if (!quotePieces.has(key)) {
-        quotePieces.set(key, words.map((_, from) => words.slice(from).map((_, i) => measureQuoteLine(words.slice(from, from + i + 1).join(" ")))));
+    const place = `${width}x${height} ${key}`;
+    if (!quoteBreaks.has(place)) {
+        if (quoteBreaks.size > 500) {
+            quoteBreaks.clear(); // A window that is resized again and again asks for ever new sizes.
+        }
+        quoteBreaks.set(place, findQuoteBreaks(words, key, width, height));
     }
-    const pieces = quotePieces.get(key);
+    return quoteBreaks.get(place);
+}
+
+function findQuoteBreaks(words, key, width, height) {
     // About this many lines will be needed. Far more are never better, and long quotes would take too long to try.
     const whole = measureQuoteLine(key);
     const expected = Math.sqrt(height * whole.width / (whole.height * width * QUOTE_STRETCH));
     const most = Math.min(words.length, Math.ceil(expected * 2) + 2);
+    // A line with three times as many words as an average one would be squashed far too much, so longer lines are
+    // never tried. pieces[from][i] is the line from word from with i + 1 words, measured when first needed.
+    const longest = Math.ceil(3 * words.length / Math.max(expected, 1)) + 2;
+    if (!quotePieces.has(key)) {
+        quotePieces.set(key, words.map(() => []));
+    }
+    const pieces = quotePieces.get(key);
+    pieces.forEach((own, from) => {
+        for (let i = own.length; i < Math.min(longest, words.length - from); i++) {
+            own.push(measureQuoteLine(words.slice(from, from + i + 1).join(" ")));
+        }
+    });
     let best = { cost: Infinity };
     for (let count = 1; count <= most; count++) {
         const lineHeight = height * (1 - QUOTE_GAP * (count - 1)) / count;
@@ -383,14 +436,16 @@ if (whiteText) {
     CSS.highlights.set("kept", whiteText);
 }
 
-// The part of the current selection that lies inside a paragraph.
-function getSelectedRange(paragraph) {
+// The part of the current selection that lies inside the text of a statement (all of its paragraphs).
+function getSelectedRange(statement) {
     const selection = document.getSelection();
-    if (selection.isCollapsed || !selection.containsNode(paragraph, true)) {
+    const paragraphs = [...statement.querySelectorAll("p")];
+    if (selection.isCollapsed || !paragraphs.some((paragraph) => selection.containsNode(paragraph, true))) {
         return null;
     }
     const marked = document.createRange();
-    marked.selectNodeContents(paragraph);
+    marked.setStart(paragraphs[0], 0);
+    marked.setEnd(paragraphs.at(-1), paragraphs.at(-1).childNodes.length);
     const range = selection.getRangeAt(0);
     if (range.compareBoundaryPoints(Range.START_TO_START, marked) > 0) {
         marked.setStart(range.startContainer, range.startOffset);
@@ -489,10 +544,10 @@ function keepMarks(parts) {
     }
 }
 
-const getSelectedParts = () => statements.map((statement) => [statement, getSelectedRange(statement.querySelector("p"))]);
+const getSelectedParts = () => statements.map((statement) => [statement, getSelectedRange(statement)]);
 
 function drawMarks(statement) {
-    const paragraph = statement.querySelector("p");
+    const paragraph = statement.querySelector("p"); // All paragraphs have the same size of letters.
     let layer = statement.querySelector(".marks");
     if (!layer) {
         layer = document.createElement("div");
@@ -501,7 +556,7 @@ function drawMarks(statement) {
         statement.prepend(layer);
     }
 
-    const selected = getSelectedRange(paragraph);
+    const selected = getSelectedRange(statement);
     const isErasing = selected !== null && isMarkedAlready(getSelectedParts());
     statement.classList.toggle("is-erasing", isErasing);
     const marks = isErasing ? getRemainingMarks(statement, selected) : [...keptMarks.get(statement) ?? []];
@@ -599,13 +654,21 @@ class Headline {
 
     settleWhenSeen() {
         // Wait until the text has been in view for a moment, no matter which part of it. The headline may be gone already.
+        const inView = new Set(); // The paragraphs that are in view at the moment.
         this.observer = new IntersectionObserver((entries) => {
+            for (const entry of entries) {
+                if (entry.isIntersecting) {
+                    inView.add(entry.target);
+                } else {
+                    inView.delete(entry.target);
+                }
+            }
             clearTimeout(this.timer);
-            if (entries.at(-1).isIntersecting) {
+            if (inView.size > 0) {
                 this.timer = setTimeout(() => this.settle(HEADLINE_SETTLE_DURATION), HEADLINE_SETTLE_DELAY);
             }
         }, { rootMargin: "0px 0px -15% 0px" });
-        this.observer.observe(this.statement.querySelector("p"));
+        this.statement.querySelectorAll("p").forEach((paragraph) => this.observer.observe(paragraph));
     }
 
     getReadingGap() {
@@ -664,19 +727,39 @@ class Headline {
     }
 
     wrapGaps() {
-        // Put every space of the text into its own span, so each can have its own width.
-        const paragraph = this.statement.querySelector("p");
-        const parts = paragraph.textContent.trim().split(/\s+/).flatMap((word, i) => {
-            if (i === 0) {
-                return [word];
+        // Put every space of the text into its own span, so each can have its own width. The text is changed where it
+        // is, so that elements inside it (the examples, see quotetools.js) stay.
+        const paragraphs = [...this.statement.querySelectorAll("p")];
+        for (const paragraph of paragraphs) {
+            const walker = document.createTreeWalker(paragraph, NodeFilter.SHOW_TEXT);
+            const texts = [];
+            while (walker.nextNode()) {
+                texts.push(walker.currentNode);
             }
-            const gap = document.createElement("span");
-            gap.className = "gap";
-            gap.textContent = " ";
-            return [gap, word];
-        });
-        paragraph.replaceChildren(...parts);
-        this.gaps = [...paragraph.querySelectorAll(".gap")];
+            let isAfterGap = true; // No gap at the very beginning, and never two in a row.
+            texts.forEach((node, n) => {
+                let text = node.data.replace(/\s+/g, " ");
+                if (n === texts.length - 1) {
+                    text = text.trimEnd();
+                }
+                const parts = [];
+                text.split(" ").forEach((word, i) => {
+                    if (i > 0 && !isAfterGap) {
+                        const gap = document.createElement("span");
+                        gap.className = "gap";
+                        gap.textContent = " ";
+                        parts.push(gap);
+                        isAfterGap = true;
+                    }
+                    if (word) {
+                        parts.push(word);
+                        isAfterGap = false;
+                    }
+                });
+                node.replaceWith(...parts);
+            });
+        }
+        this.gaps = paragraphs.flatMap((paragraph) => [...paragraph.querySelectorAll(".gap")]);
     }
 
     shuffleGaps() {

@@ -766,6 +766,11 @@ img.slide-art {
     display: block;
 }
 
+/* A quote behind an example in the texts (quotetools.js): white on blue, with a white edge. */
+.lightbox:has(.lightbox-example) {
+    outline-color: #fff;
+}
+
 /* A tool from the globe: its picture, and the link stretched below it by fitTitle in page.js.
    The same green line runs around both and between them. */
 .lightbox:has(.lightbox-tool) {
@@ -1112,6 +1117,25 @@ img.slide-art {
     overflow-wrap: break-word;
     user-select: text;
     -webkit-user-select: text;
+}
+
+/* A text of several paragraphs: one empty line between them. */
+.statement p + p {
+    margin-top: 1.05em;
+}
+
+/* An example in the text: a click opens the quote it comes from in the lightbox (quotetools.js). */
+.statement .example {
+    text-decoration: underline;
+    text-decoration-thickness: 0.06em;
+    text-underline-offset: 0.12em;
+    cursor: zoom-in;
+}
+
+.statement .example:hover,
+.statement .example:focus-visible {
+    outline: 0;
+    color: #0000ff; /* Like the marks and the handles of the headlines. */
 }
 
 /* Marked text turns white in a blue box. The lines are so close together that the browser's own boxes

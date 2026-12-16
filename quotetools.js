@@ -45,9 +45,10 @@ const nameSize = () => clamp(W * 48 / 1440, 22, 64);
 // Like the stretched titles: 5 pixels of the 1440 design at the sides, 2.5 above and below.
 const TITLE_PAD = () => ({ pad: W * 5 / 1440, padY: W * 2.5 / 1440 });
 
-// Quote i in a box. With text, something else is written there instead, without a name below.
+// Quote i in a box. With text, something else is written there instead, without a name below. With quote
+// ({ text, name }), a quote from somewhere else is written there, with its name.
 // padY is the space above and below, if it differs from pad.
-function drawQuote(c, i, x, y, w, h, { paper = paperOf(i), ink = inkOf(i), pad = margin(), padY = pad, name = nameSize(), text = "" } = {}) {
+function drawQuote(c, i, x, y, w, h, { paper = paperOf(i), ink = inkOf(i), pad = margin(), padY = pad, name = nameSize(), text = "", quote = null } = {}) {
     if (paper) {
         c.fillStyle = paper;
         c.fillRect(x, y, w, h);
@@ -56,7 +57,7 @@ function drawQuote(c, i, x, y, w, h, { paper = paperOf(i), ink = inkOf(i), pad =
     const height = text ? h - 2 * padY : h - 2.6 * pad - name;
     if (width < 4 || height < 4) return;
     c.fillStyle = ink;
-    const lines = linesOf(i, width, height, text);
+    const lines = linesOf(i, width, height, quote?.text ?? text);
     const gap = Math.min(height * 0.02, 18);
     const lineHeight = (height - gap * (lines.length - 1)) / lines.length;
     lines.forEach((line, n) => {
@@ -65,7 +66,8 @@ function drawQuote(c, i, x, y, w, h, { paper = paperOf(i), ink = inkOf(i), pad =
     if (text) return;
     c.font = `700 ${name}px "Inter"`;
     c.textBaseline = "alphabetic";
-    c.fillText(quoteOf(i).name, x + pad, y + h - pad - name * 0.1);
+    // A long name is narrowed to the width of the box.
+    c.fillText(quote?.name ?? quoteOf(i).name, x + pad, y + h - pad - name * 0.1, width);
 }
 
 // A blue frame around the cursor, with a white edge so that it can also be seen on blue. A slide can choose another
@@ -477,6 +479,75 @@ function openQuote({ i, colors, box }) {
         return { x: slide.left + box.x * sx, y: slide.top + box.y * sy, width: box.w * sx, height: box.h * sy };
     });
 }
+
+// --- Examples in the texts at the beginning ---
+// A click on an example (class="example" in index.html) opens the quote it comes from (#example-quotes), in the same
+// lightbox as a quote in the magnifier, but white on blue. It grows out of the sentence that was clicked.
+const EXAMPLE_COLORS = { paper: BLUE, ink: "#fff" };
+
+function readExample(example) {
+    const source = document.getElementById(example.dataset.quote);
+    return source && { text: source.querySelector("p").textContent.trim(), name: source.querySelector("cite")?.textContent.trim() ?? "" };
+}
+
+// The size of the open lightbox, and the same margins as margin() and nameSize(), but measured on the window:
+// no tool may have been used yet.
+function exampleBox() {
+    const across = window.innerWidth;
+    return {
+        width: across * LIGHTBOX.size, height: window.innerHeight * LIGHTBOX.size,
+        pad: clamp(across * 14 / 1440, 8, 24), name: clamp(across * 48 / 1440, 22, 64)
+    };
+}
+
+function openExample(example) {
+    const quote = readExample(example);
+    if (!quote) return;
+    const { width, height, pad, name } = exampleBox();
+    const scale = window.devicePixelRatio || 1;
+    const picture = document.createElement("canvas");
+    picture.width = Math.round(width * scale);
+    picture.height = Math.round(height * scale);
+    picture.style.width = `${width}px`;
+    picture.style.height = `${height}px`;
+    const c = picture.getContext("2d");
+    c.scale(scale, scale);
+    picture.className = "lightbox-example";
+    drawQuote(c, 0, 0, 0, width, height, { ...EXAMPLE_COLORS, quote, pad, name });
+    lightbox.open(picture, `${quote.text} ${quote.name}`, () => {
+        const { left, top, width, height } = example.getBoundingClientRect();
+        return { x: left, y: top, width, height };
+    });
+}
+
+document.querySelectorAll(".example[data-quote]").forEach((example) => {
+    example.tabIndex = 0;
+    example.setAttribute("role", "button");
+    example.setAttribute("aria-haspopup", "dialog");
+    example.title = "Open the quote";
+    example.addEventListener("click", () => {
+        if (document.getSelection().isCollapsed) { // Not when the text was being marked.
+            openExample(example);
+        }
+    });
+    example.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            openExample(example);
+        }
+    });
+});
+
+// These quotes are long: finding their line breaks measures thousands of possible lines. That is done in advance,
+// when the browser has nothing else to do, so that a click only has to choose among them (page.js keeps them).
+document.fonts.load('700 100px "Inter"').finally(() => {
+    const whenIdle = window.requestIdleCallback ?? ((task) => setTimeout(task, 300));
+    document.querySelectorAll(".example[data-quote]").forEach((example) => whenIdle(() => {
+        const quote = readExample(example);
+        const { width, height, pad, name } = exampleBox();
+        if (quote) linesOf(0, width - 2 * pad, height - 2.6 * pad - name, quote.text); // As in drawQuote().
+    }));
+});
 
 // === Bitmap: only blue or white pixels, and the pointer decides how many there are ===
 const PIXELS = { fewest: 9, most: 360 }; // Across the longer side.
