@@ -51,6 +51,42 @@ window.addEventListener("resize", scheduleSquash);
 reducedMotion.addEventListener("change", scheduleSquash);
 squashSlides();
 
+// --- Sections that end on whole pixels ---
+// The browser only comes to rest at whole pixels. The texts are as tall as their lines, for example 2032.9 pixels,
+// and "TOOLS?" is 3.95 windows tall, so every section after them would start between two pixels: where the page
+// stops, a sliver of the slide above would stay at the top of the window. Each section is made a little taller
+// (--snap, less than a pixel, see style.css) until it ends on a whole pixel.
+
+const pageSections = [...document.querySelector("main").children];
+
+function snapSections() {
+    for (const section of pageSections) {
+        if (!section.offsetHeight) {
+            continue; // Not shown on phones.
+        }
+        const snap = parseFloat(section.style.getPropertyValue("--snap")) || 0;
+        const bottom = section.getBoundingClientRect().bottom + window.scrollY - snap; // Without the snap.
+        const nextSnap = Math.ceil(bottom - 0.001) - bottom;
+        if (Math.abs(nextSnap - snap) > 0.001) {
+            section.style.setProperty("--snap", `${nextSnap.toFixed(4)}px`);
+        }
+    }
+    scheduleSquash();
+}
+
+// Sections change their size with the window, when the font has loaded and when a headline is pulled.
+let isSnapScheduled = false;
+const sectionObserver = new ResizeObserver(() => {
+    if (!isSnapScheduled) {
+        isSnapScheduled = true;
+        requestAnimationFrame(() => {
+            isSnapScheduled = false;
+            snapSections();
+        });
+    }
+});
+pageSections.forEach((section) => sectionObserver.observe(section));
+
 // --- Typed titles and quotes ---
 // Their words are typed into index.html. Here they are broken into lines, and every line is stretched until its
 // letters fill the full width, like the drawn titles. The tools in quotetools.js break their quotes the same way.
@@ -943,8 +979,8 @@ function setupToolStory() {
     const explanations = [...section.querySelectorAll(".explanations p")];
     const opened = new Set(); // The terms that have been clicked.
     const length = 1 + STORY_ALONE + STORY_SLIDE + STORY_END;
-    section.style.height = `${length * 100}vh`;
-    section.style.height = `${length * 100}svh`; // Ignored by browsers that do not know it.
+    section.style.height = `calc(${length * 100}vh + var(--snap))`;
+    section.style.height = `calc(${length * 100}svh + var(--snap))`; // Ignored by browsers that do not know it.
     slider.setAttribute("aria-valuemin", 0);
     slider.setAttribute("aria-valuemax", terms.length);
     slider.setAttribute("aria-valuenow", 0);

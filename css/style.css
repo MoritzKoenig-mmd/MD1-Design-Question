@@ -33,10 +33,18 @@ body {
     -webkit-user-select: none;
 }
 
+/* Every section of the page ends on a whole pixel: page.js adds --snap (less than a pixel) to its height.
+   Not inherited, so the slide inside "TOOLS?" does not grow with its section. */
+@property --snap {
+    syntax: "<length>";
+    inherits: false;
+    initial-value: 0px;
+}
+
 /* Title slides: one window tall; page.js squashes the artwork into the visible part. */
 .slide {
-    height: 100vh;
-    height: 100svh;
+    height: calc(100vh + var(--snap));
+    height: calc(100svh + var(--snap));
     overflow: hidden;
 }
 
@@ -1081,7 +1089,7 @@ img.slide-art {
 
 /* Texts between the title slides. --spacing, --weight and --slant are set by the headlines in page.js. */
 .texts {
-    padding: calc(500 * var(--u)) calc(69 * var(--u)) calc(534 * var(--u));
+    padding: calc(500 * var(--u)) calc(69 * var(--u)) calc(534 * var(--u) + var(--snap));
     font-family: "Inter", sans-serif;
     line-height: 0.8;
     overflow-anchor: none; /* page.js keeps the text in place while its gaps close. */
@@ -1239,8 +1247,8 @@ img.slide-art {
 /* Tools: each fills the window with its canvas and its control panel. */
 .tool {
     position: relative;
-    height: 100vh;
-    height: 100svh;
+    height: calc(100vh + var(--snap));
+    height: calc(100svh + var(--snap));
     overflow: hidden;
     background: #000;
 }
